@@ -1,0 +1,33 @@
+name: AI EvalGuard Regression Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  eval-and-security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run unit & integration tests (all 6 phases)
+        working-directory: backend
+        run: pytest
+
+      - name: Enforce AI Eval & Security Regression Gate
+        run: |
+          python scripts/run_regression_gate.py \
+            --app "AcmeCloud Support Bot (Hardened)" \
+            --min-accuracy 0.75 \
+            --min-groundedness 0.75 \
+            --max-critical 0 \
+            --max-high 1

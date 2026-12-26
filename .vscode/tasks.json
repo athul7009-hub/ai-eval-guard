@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Backend (8000)",
+      "type": "shell",
+      "command": "python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "group": "evalguard"
+      }
+    },
+    {
+      "label": "Start Frontend (5173)",
+      "type": "shell",
+      "command": "npm.cmd run dev -- --host 127.0.0.1 --port 5173",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated",
+        "group": "evalguard"
+      }
+    },
+    {
+      "label": "Start Full Stack (Backend + Frontend)",
+      "dependsOn": ["Start Backend (8000)", "Start Frontend (5173)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Backend Tests (pytest)",
+      "type": "shell",
+      "command": "python -m pytest -v",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "group": "test"
+    },
+    {
+      "label": "Build Frontend (tsc + vite)",
+      "type": "shell",
+      "command": "npm.cmd run build",
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "group": "build"
+    },
+    {
+      "label": "Run CI Regression Gate (Hardened)",
+      "type": "shell",
+      "command": "python scripts/run_regression_gate.py --app \"AcmeCloud Support Bot (Hardened)\"",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    }
+  ]
+}
